@@ -157,7 +157,11 @@ if process_button:
                 if 'Time' in df_chat.columns and 'Date' in df_chat.columns:
                     df_chat['Time'] = df_chat['Time'].fillna('')
                     df_chat['Date'] = df_chat['Date'].fillna('')
-                    df_chat['DateTime_str'] = df_chat['Date'].astype(str) + ' ' + df_chat['Time'].astype(str).str.replace(r'[\u202f\u200e\u202a\u202c\u202d\u2069]', ' ', regex=True)
+                    
+                    # ---> THE FIX: Safely apply the regex using pure python instead of the PyArrow string engine <---
+                    df_chat['Clean_Time'] = df_chat['Time'].apply(lambda x: re.sub(r'[\u202f\u200e\u202a\u202c\u202d\u2069]', ' ', str(x)))
+                    
+                    df_chat['DateTime_str'] = df_chat['Date'].astype(str) + ' ' + df_chat['Clean_Time']
                     df_chat['DateTime'] = pd.to_datetime(df_chat['DateTime_str'], format='mixed', dayfirst=True, errors='coerce')
                     df_chat = df_chat.sort_values(by='DateTime', ascending=False)
                 
@@ -176,7 +180,6 @@ if process_button:
                 exp_date_col = next((c for c in df_pen.columns if 'expected' in str(c).lower()), 'Expected appointment')
                 work_date_col = next((c for c in df_pen.columns if 'work date' in str(c).lower()), 'Work Date')
                 
-                # ---> THE FIX: Force columns to be text (string) before we inject sentences into them <---
                 for col in [remarks_col, pendency_col, exp_date_col]:
                     if col not in df_pen.columns: 
                         df_pen[col] = ""
