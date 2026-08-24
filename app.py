@@ -64,13 +64,16 @@ if wa_file and pen_file:
                 df_pen = pd.read_excel(pen_file)
                 
                 # Sort WhatsApp data by date/time to ensure we grab the most recent message
-                if 'Date' in df_wa.columns and 'time' in df_wa.columns:
-                    df_wa['DateTime'] = pd.to_datetime(df_wa['Date'].astype(str) + ' ' + df_wa['time'].astype(str), errors='coerce')
+                # Updated 'Time' to match the capital T in your file
+                if 'Date' in df_wa.columns and 'Time' in df_wa.columns:
+                    df_wa['DateTime'] = pd.to_datetime(df_wa['Date'].astype(str) + ' ' + df_wa['Time'].astype(str), errors='coerce')
                     df_wa = df_wa.sort_values(by='DateTime', ascending=True)
                 
                 # Keep only the last (most recent) message per Booking/Lead ID
                 df_wa_recent = df_wa.drop_duplicates(subset=['Booking/Lead ID'], keep='last')
-                wa_dict = df_wa_recent.set_index('Booking/Lead ID')['message'].to_dict()
+                
+                # Updated 'Message' to match the capital M in your file
+                wa_dict = df_wa_recent.set_index('Booking/Lead ID')['Message'].to_dict()
                 
                 # Update Pendency sheet
                 for index, row in df_pen.iterrows():
@@ -78,7 +81,9 @@ if wa_file and pen_file:
                     
                     if lead_id in wa_dict:
                         message = wa_dict[lead_id]
-                        df_pen.at[index, 'Remarks'] = message
+                        
+                        # Updated 'Remarks ' to match the trailing space in your file
+                        df_pen.at[index, 'Remarks '] = message
                         
                         pendency_status = categorize_pendency(message)
                         if pendency_status:
@@ -86,9 +91,10 @@ if wa_file and pen_file:
                             
                         expected_date = extract_expected_date(message, row.get('Work Date'))
                         if expected_date:
-                            df_pen.at[index, 'Expected appointment'] = expected_date
+                            # Updated to match the double space in your file
+                            df_pen.at[index, 'Expected  appointment'] = expected_date
                     else:
-                        df_pen.at[index, 'Remarks'] = "Agent not shared remarks on whatsapp"
+                        df_pen.at[index, 'Remarks '] = "Agent not shared remarks on whatsapp"
                 
                 st.success("✅ Analysis Complete!")
                 
@@ -105,4 +111,4 @@ if wa_file and pen_file:
                     )
                     
             except Exception as e:
-                st.error(f"Error processing files. Please check your column names. Details: {e}")
+                st.error(f"Error processing files. Details: {e}")
